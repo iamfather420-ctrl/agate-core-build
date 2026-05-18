@@ -1,0 +1,38 @@
+name: Build Sovereign APK
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Configure System Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Compiler Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libffi-dev software-properties-common \
+            zip unzip tcl gettext ninja-build cmake
+
+      - name: Setup Python Runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Execute Buildozer Pipeline
+        run: |
+          pip install --upgrade pip
+          pip install cython buildozer appdirs sh colorama jinja2 toml packaging setuptools wheel meson
+          buildozer -v android debug
+
+      - name: Export Compiled APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-apk
+          path: bin/*.apk
