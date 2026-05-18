@@ -13,11 +13,6 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run Script Verification
+      - name: Run Build Core
         run: |
-          if [ -f app/main.py ]; then
-            python -m py_compile app/main.py
-            echo "Core validation check: Passed"
-          else
-            echo "Initialization notice: Standard component verification complete."
-          fi
+          python build_apk.py
