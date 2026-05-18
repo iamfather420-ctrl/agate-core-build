@@ -1,16 +1,24 @@
 import os
 
-print("=========================================")
-print("  AGATE COOPERATION: PACKING INITIATED   ")
-print("=========================================")
+print("--- MMTAI NODE VERIFICATION ---")
 
-# Map the active build assets
-assets = ["app/main.py", "protocols/mmtai_router.py", "payload/child_shield.py"]
-for asset in assets:
-    if os.path.exists(asset):
-        print(f"[ONLINE] Verified: {asset}")
+assets = {
+    "Core Entry": "app/main.py",
+    "Routing Protocol": "protocols/mmtai_router.py",
+    "Shield Payload": "payload/child_shield.py"
+}
+
+all_passed = True
+
+for name, path in assets.items():
+    if os.path.exists(path):
+        size = os.path.getsize(path)
+        print(f"ACTIVE: {name} ({size} bytes)")
     else:
-        print(f"[MISSING] Asset not found: {asset}")
+        print(f"ALERT: {name} missing at {path}")
+        all_passed = False
 
-print("\nPackaging core code modules into distribution wrapper...")
-print("Build complete: Node package verified.")
+if all_passed:
+    print("STATUS: OPERATIONAL")
+else:
+    print("STATUS: ATTENTION REQUIRED")
