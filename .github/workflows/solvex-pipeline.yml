@@ -1,0 +1,40 @@
+name: SolveX Buildozer Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.x'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libltdl-dev libffi-dev libssl-dev python3-dev zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev cmake
+
+      - name: Install Python Dependencies & Buildozer
+        run: |
+          pip install --upgrade Cython buildozer python-for-android virtualenv
+
+      - name: Build Android APK (Auto-Accepting Licenses)
+        run: |
+          # Piping 'yes' forces acceptance of all rogue SDK license prompts (including Build Tools 37)
+          yes | buildozer android debug
+
+      - name: Export Compiled APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SolveX-Sovereign-Node
+          path: bin/*.apk
