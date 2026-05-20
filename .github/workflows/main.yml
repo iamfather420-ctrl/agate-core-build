@@ -1,5 +1,4 @@
-name: Build Android App
-
+name: Build Android APK
 on:
   push:
     branches: [ main ]
@@ -8,18 +7,31 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Source
-        uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev libffi-dev \
+            python3-dev autoconf automake libtool pkg-config \
+            zlib1g-dev default-jdk
+
+      - name: Install Buildozer & Cython
+        run: |
+          pip install --upgrade buildozer cython virtualenv
 
       - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: master
+        run: |
+          yes | buildozer android debug
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: package
-          path: ${{ steps.buildozer.outputs.filename }}
+          name: solvex-node-apk
+          path: bin/*.apk
