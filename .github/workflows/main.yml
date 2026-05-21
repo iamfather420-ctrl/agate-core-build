@@ -1,13 +1,17 @@
 name: Build Android APK
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    
     steps:
       - name: Git Global Config
         run: git config --global --add safe.directory '*'
@@ -22,7 +26,7 @@ jobs:
 
       - name: Build with Buildozer
         run: |
-          yes | docker run -i --rm \
+          yes | docker run --rm \
             -v ${{ github.workspace }}:/home/user/hostcwd \
             -v ${{ github.workspace }}/.buildozer:/home/user/.buildozer \
             ghcr.io/kivy/buildozer:latest android debug
