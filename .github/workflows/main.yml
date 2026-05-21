@@ -20,17 +20,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          command: buildozer android debug
-          buildozer_version: master
+        run: |
+          yes | docker run -i --rm \
+            -v ${{ github.workspace }}:/home/user/hostcwd \
+            ghcr.io/kivy/buildozer:latest android debug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: package
-          path: ${{ steps.buildozer.outputs.filename }}
+          name: solvex-package
+          path: bin/*.apk
 
       - name: Upload Build Logs on Failure
         if: failure()
