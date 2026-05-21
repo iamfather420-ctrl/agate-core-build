@@ -19,16 +19,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare Build Environment
+        run: |
+          mkdir -p .buildozer bin
+          chmod 777 .buildozer bin
+
       - name: Build with Buildozer
         run: |
           yes | docker run -i --rm \
             -v ${{ github.workspace }}:/home/user/hostcwd \
+            -v ${{ github.workspace }}/.buildozer:/home/user/.buildozer \
             ghcr.io/kivy/buildozer:latest android debug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: solvex-package
+          name: package
           path: bin/*.apk
 
       - name: Upload Build Logs on Failure
