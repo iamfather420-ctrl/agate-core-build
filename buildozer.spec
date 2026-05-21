@@ -1,4 +1,3 @@
-
 [app]
 title = SolveX Node
 package.name = solvexnode
@@ -9,8 +8,8 @@ source.include_exts = py,png,jpg,kv,atlas,json
 
 version = 1.0.0
 
-# REMOVED cryptography - causes compilation issues on Android
-requirements = python3.11,kivy,fastapi,uvicorn,pydantic,python-multipart
+# REMOVED python3.11 from here - it's handled by buildozer automatically
+requirements = kivy,fastapi,uvicorn,pydantic,python-multipart
 
 orientation = portrait
 fullscreen = 0
