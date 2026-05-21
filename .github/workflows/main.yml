@@ -1,15 +1,25 @@
 name: Build Android APK
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Git Safe Directory
+        run: git config --global --add safe.directory '*'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -22,19 +32,30 @@ jobs:
           sudo apt-get install -y build-essential libssl-dev libffi-dev \
             python3-dev autoconf automake libtool libtool-bin m4 pkg-config \
             zlib1g-dev openjdk-17-jdk openjdk-17-jdk-headless git wget unzip \
-            ninja-build clang cmake
+            ninja-build clang cmake libtool-bin intltool
 
-      - name: Install Buildozer & Cython
+      - name: Install Buildozer & Dependencies
         run: |
-          pip install --upgrade buildozer cython virtualenv
+          pip install --upgrade pip setuptools wheel
+          pip install buildozer cython virtualenv
 
-      - name: Build with Buildozer
-        timeout-minutes: 120
+      - name: Build Android APK with Buildozer
         run: |
+          cd ${{ github.workspace }}
           yes | buildozer android debug
+        timeout-minutes: 120
 
       - name: Upload APK Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: solvex-node-apk
+          name: solvex-package
           path: bin/*.apk
+          retention-days: 30
+
+      - name: Upload Build Logs on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildozer-logs
+          path: .buildozer/
