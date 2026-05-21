@@ -1,70 +1,44 @@
+
+
+
 name: Build Android APK
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+on: [push]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Git Global Config
-        run: git config --global --add safe.directory '*'
-
-      - name: Checkout repository
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
         with:
-          python-version: '3.11'
+          java-version: '17'
+          distribution: 'temurin'
 
-      - name: Install System Dependencies
+      - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential libssl-dev libffi-dev \
-            python3-dev autoconf automake libtool libtool-bin m4 pkg-config \
-            zlib1g-dev openjdk-17-jdk openjdk-17-jdk-headless git wget unzip \
-            ninja-build clang cmake libtool-bin intltool
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
-      - name: Install Buildozer & Dependencies
+      - name: Install Buildozer
         run: |
-          pip install --upgrade pip setuptools wheel
-          pip install buildozer "cython<3.0" virtualenv
+          pip install --upgrade pip
+          pip install --upgrade setuptools wheel
+          pip install buildozer cython
 
-      - name: Build Android APK with Buildozer
+      - name: Build APK
+        env:
+          # Force buildozer to use a temp home to avoid permission errors
+          HOME: /tmp
         run: |
-          cd ${{ github.workspace }}
-          export BUILDOZER_WARN_ON_ROOT=0
-          (yes 2>/dev/null || true) | buildozer -v android debug || {
-            echo "==================================="
-            echo "Buildozer failed! Dumping debug logs..."
-            echo "==================================="
-            if [ -d .buildozer ]; then
-              find .buildozer/android/platform/ -name "buildozer.log" -exec cat {} +
-              cat .buildozer/android/platform/build-*/buildozer.log || true
-              cat .buildozer/android/platform/buildozer.log || true
-            fi
-            exit 1
-          }
-        timeout-minutes: 120
+          buildozer -v android debug
 
-      - name: Upload APK Artifact
-        if: success()
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: solvex-package
           path: bin/*.apk
-          retention-days: 30
 
-      - name: Upload Build Logs on Failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: buildozer-logs
-          path: .buildozer/
