@@ -13,13 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
+      - name: Git Global Config
+        run: git config --global --add safe.directory '*'
+
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Git Safe Directory
-        run: git config --global --add safe.directory '*'
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -37,12 +35,23 @@ jobs:
       - name: Install Buildozer & Dependencies
         run: |
           pip install --upgrade pip setuptools wheel
-          pip install buildozer cython virtualenv
+          pip install buildozer "cython<3.0" virtualenv
 
       - name: Build Android APK with Buildozer
         run: |
           cd ${{ github.workspace }}
-          yes | buildozer android debug
+          export BUILDOZER_WARN_ON_ROOT=0
+          (yes 2>/dev/null || true) | buildozer -v android debug || {
+            echo "==================================="
+            echo "Buildozer failed! Dumping debug logs..."
+            echo "==================================="
+            if [ -d .buildozer ]; then
+              find .buildozer/android/platform/ -name "buildozer.log" -exec cat {} +
+              cat .buildozer/android/platform/build-*/buildozer.log || true
+              cat .buildozer/android/platform/buildozer.log || true
+            fi
+            exit 1
+          }
         timeout-minutes: 120
 
       - name: Upload APK Artifact
