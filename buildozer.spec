@@ -10,7 +10,8 @@ source.include_exts = py,png,jpg,kv,atlas,json
 version = 1.0.0
 
 # Your Python App Dependencies
-requirements = python3,kivy,fastapi,uvicorn,pydantic,cryptography,python-multipart
+# Use python3.11 instead of python3 to avoid compatibility issues with cryptography
+requirements = python3.11,kivy,fastapi,uvicorn,pydantic,cryptography,python-multipart
 
 orientation = portrait
 fullscreen = 0
