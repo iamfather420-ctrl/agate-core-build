@@ -2,6 +2,7 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,14 +20,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential libssl-dev libffi-dev \
-            python3-dev autoconf automake libtool pkg-config \
-            zlib1g-dev default-jdk
+            python3-dev autoconf automake libtool libtool-bin m4 pkg-config \
+            zlib1g-dev openjdk-17-jdk openjdk-17-jdk-headless git wget unzip \
+            ninja-build clang cmake
 
       - name: Install Buildozer & Cython
         run: |
           pip install --upgrade buildozer cython virtualenv
 
       - name: Build with Buildozer
+        timeout-minutes: 120
         run: |
           yes | buildozer android debug
 
