@@ -14,7 +14,8 @@ requirements = kivy,fastapi,uvicorn,pydantic,python-multipart
 orientation = portrait
 fullscreen = 0
 
-android.api = 33
+android.api = 34
+android.ndk = 25b
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 

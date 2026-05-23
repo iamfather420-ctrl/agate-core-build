@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # PROJECT AGATE: 3-WAY TERMUX FORENSIC PARITY SYNC
+# Script: ./termux_to_git_sync.sh
 # Purpose: Ingest Termux target artifacts into the local build context and enforce Github synchronization.
 # ==============================================================================
 
@@ -12,7 +13,6 @@ WORKSPACE_DIR="$HOME/agate-core-build"
 # Ensure we are operating inside the repository
 if [ ! -d "$WORKSPACE_DIR" ]; then
     echo "[ERROR] Repository directory not found at $WORKSPACE_DIR"
-    echo "[HINT] Make sure you have cloned your repo into ~/agate-core-build"
     exit 1
 fi
 
@@ -54,24 +54,24 @@ git rebase --abort >/dev/null 2>&1 || true
 git fetch origin
 
 echo "=== [3/3] ENFORCING FORENSIC GITHUB PUSH ==="
-git --work-tree="$WORKSPACE_DIR" add -A
+git add -A
 
 # Commit if there are active changes between Termux ingestion and local repo tracking
-if ! git --work-tree="$WORKSPACE_DIR" diff-index --quiet HEAD; then
+if ! git diff-index --quiet HEAD; then
     echo "[STATUS] Detected structural delta. Committing 3-way parity alignment..."
-    git --work-tree="$WORKSPACE_DIR" commit -m "[SolveX] Forensic Override: 3-way parity sync (Termux -> Local -> GitHub)" || true
+    git commit -m "[SolveX] Forensic Override: 3-way parity sync (Termux -> Local -> GitHub)" || true
 else
     echo "[STATUS] No delta detected post-ingestion. Proceeding to force current state push."
 fi
 
 echo "[STATUS] Pushing consensus state to Origin..."
-if ! git --work-tree="$WORKSPACE_DIR" pull origin main --rebase; then
+if ! git pull origin main --rebase; then
     echo "[WARNING] Rebase conflict detected. Aborting rebase to preserve local Termux truth hierarchy."
-    git --work-tree="$WORKSPACE_DIR" rebase --abort >/dev/null 2>&1 || true
+    git rebase --abort >/dev/null 2>&1 || true
 fi
 
 # Force push parity upwards to establish absolute network synchronization
-git --work-tree="$WORKSPACE_DIR" push origin main --force
+git push origin main --force
 
 echo "================================================================================"
 echo "[SUCCESS] Project Agate 3-Way Sync Complete."

@@ -1,1 +1,5 @@
-{"status": "ACTIVE", "trustee_id": "PRIMARY_SOVEREIGN"}
+{
+  "status": "initialized",
+  "routing": "enabled",
+  "bridge": "Routing AI OS to CSaaS Pipeline enabled."
+}
