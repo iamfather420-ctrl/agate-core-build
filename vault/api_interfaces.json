@@ -1,0 +1,34 @@
+{
+    "project_target": "CHILD_PROTECTION_SYSTEM_BACKEND",
+    "interface_specification": {
+        "telephony_bridge": {
+            "mechanism": "ANDROID_TELEPHONY_MANAGER",
+            "polling_parameters": {
+                "allowed_channels": ["CELL_INFO", "DEVICE_STATE"],
+                "bridge_utility": "termux-telephony-deviceinfo",
+                "identity_tracking": "READ_ONLY_CARRIER_CONFIG"
+            },
+            "operating_constraints": {
+                "enforce_sandbox_isolation": true,
+                "direct_hardware_write": false
+            }
+        },
+        "network_encapsulation": {
+            "mechanism": "ANDROID_VPN_SERVICE_FRAMEWORK",
+            "virtual_interface": {
+                "name": "tun0",
+                "allocation": "USER_SPACE_FILE_DESCRIPTOR"
+            },
+            "routing_topology": {
+                "packet_interception": "AUTOMATIC_OS_FORWARDING",
+                "processing_layer": "LOCAL_NODE_LOOPBACK",
+                "upstream_gateway": "rmnet_data0"
+            }
+        }
+    },
+    "audit_compliance": {
+        "identity_is_a_right": true,
+        "privacy_by_default": true,
+        "zero_exposure_routing": true
+    }
+}

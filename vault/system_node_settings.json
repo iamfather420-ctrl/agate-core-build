@@ -1,0 +1,6 @@
+{
+  "integrations": {
+    "stripe_live_key": "sk_live_YOUR_ACTUAL_STRIPE_KEY_HERE",
+    "solvex_master_node_key": "SX-PROD-992837465"
+  }
+}
