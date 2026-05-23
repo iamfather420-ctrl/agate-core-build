@@ -1,0 +1,11 @@
+android {
+    // Project Agate Custom SourceSet Mappings
+    sourceSets {
+        main {
+            // This tells Gradle to include your vault and core logic
+            // Linking direct to repository structures
+            assets.srcDirs = ['src/main/assets', '../consensus-vault']
+            java.srcDirs = ['src/main/java', '../os-core']
+        }
+    }
+}
