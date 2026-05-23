@@ -30,6 +30,7 @@ jobs:
       - name: Install System Dependencies
         run: |
           sudo apt-get update
+<<<<<<< Updated upstream
           sudo apt-get install -y \
             git zip unzip \
             autoconf libtool pkg-config \
@@ -37,6 +38,14 @@ jobs:
             libtinfo5 cmake libffi-dev libssl-dev
             
       - name: Install Python Dependencies
+=======
+          sudo apt-get install -y build-essential libssl-dev libffi-dev \
+            python3-dev autoconf automake libtool libtool-bin m4 pkg-config \
+            zlib1g-dev openjdk-17-jdk openjdk-17-jdk-headless git wget unzip \
+            ninja-build clang cmake intltool
+
+      - name: Install Buildozer & Dependencies
+>>>>>>> Stashed changes
         run: |
           pip install --upgrade pip
           pip install buildozer cython virtualenv
