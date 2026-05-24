@@ -6,8 +6,6 @@ on:
   workflow_dispatch:
 
 env:
-  JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
-  PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:$PATH
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
@@ -18,30 +16,38 @@ jobs:
     - name: Checkout Repository Consensus
       uses: actions/checkout@v4
 
-    - name: Setup Python Pipeline
-      uses: actions/setup-python@v5
+    - name: Setup Node 22
+      uses: actions/setup-node@v4
       with:
-        python-version: '3.10'
+        node-version: '22'
 
-    - name: Provision Ubuntu Infrastructure (Bypassing Termux Limits)
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev ccache
-        pip install --upgrade buildozer cython virtualenv
+    - name: Setup Java 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
 
-    - name: Execute Buildozer (android.api=34, android.ndk=25b)
-      env:
-        JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
-        PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:$PATH
+    - name: Install Dependencies
+      run: npm install
+
+    - name: Build React App
+      run: npm run build
+
+    - name: Add Android & Sync Capacitor
       run: |
-        # Accept licenses automatically
-        yes | sdkmanager --licenses || true
-        # Trigger the debug build
-        buildozer android debug
+        npx cap add android
+        npx cap sync android
+
+    - name: Execute Gradle Assemble Debug
+      run: |
+        cd android
+        chmod +x gradlew
+        ./gradlew assembleDebug
 
     - name: Upload Compiled APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: SolveX-Freedom-App-APK
-        path: bin/*.apk
+        name: SolveX-React-APK
+        path: android/app/build/outputs/apk/debug/*.apk
         retention-days: 7
+
