@@ -177,16 +177,12 @@ app.get("/api/v1/export-project", (req, res) => {
         const archiveName = `agate-workspace-${timestamp}.tar.gz`;
         const archivePath = path.join("/tmp", archiveName);
         
-        // Execute tar block to compress the directory, excluding heavy dependency folders
         exec(`tar -czf ${archivePath} --exclude=node_modules --exclude=.git --exclude=dist --exclude=.next .`, (error, stdout, stderr) => {
             if (error) {
                 return res.status(500).json({ error: error.message });
             }
             res.download(archivePath, archiveName, (err) => {
-                if (err) {
-                    console.error("Download failed:", err);
-                }
-                // Cleanup after 1 min
+                if (err) console.error("Download failed:", err);
                 setTimeout(() => fs.unlink(archivePath, () => {}), 60000);
             });
         });
