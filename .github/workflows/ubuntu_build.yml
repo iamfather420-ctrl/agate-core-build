@@ -5,6 +5,10 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+env:
+  JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+  PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:$PATH
+
 jobs:
   build-android-apk:
     runs-on: ubuntu-22.04
@@ -25,6 +29,9 @@ jobs:
         pip install --upgrade buildozer cython virtualenv
 
     - name: Execute Buildozer (android.api=34, android.ndk=25b)
+      env:
+        JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+        PATH: /usr/lib/jvm/temurin-17-jdk-amd64/bin:$PATH
       run: |
         # Accept licenses automatically
         yes | sdkmanager --licenses || true
