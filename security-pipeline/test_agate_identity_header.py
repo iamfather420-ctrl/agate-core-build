@@ -38,7 +38,7 @@ class AgateIdentityHeaderTests(unittest.TestCase):
             solution_id="SOL-001", key_id="node-key-01",
             key=self.key, timestamp=1800000000, nonce="c" * 32,
         )
-        altered = header.replace("Acme Corporation", "Other Corporation")
+        altered = header.replace("Acme Corporation", "Evil Corporation")
         with self.assertRaises(HeaderError):
             verify_header(altered, key_lookup=self.keys)
 
